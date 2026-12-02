@@ -72,6 +72,13 @@ Decision:
 3. Preserve all original records in the raw dataset.
 4. Retain an audit record of every excluded loan ID and removed duplicate.
 
+### 10. ETL Pipeline Implementation
+
+Status: Implemented — initial execution successful.
+
+Implemented a Python ETL pipeline (run_pipeline.py) to extract, transform and load the project's source datasets into a separate SQLite database.
+
+Reason: Establish a repeatable data preparation process and reduce reliance on manual cleaning.
 
 ## 9. Summary of Cleaning Actions
 
