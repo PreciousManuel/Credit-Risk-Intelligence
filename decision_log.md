@@ -6,8 +6,6 @@ Credit Risk & Early Delinquency Analysis
 ## Purpose
 This document records material data quality issues identified during the audit and cleaning process, the decisions made to address them, the reasoning behind those decisions, and any limitations remaining. The aim is to maintain transparency and ensure the credit-risk analysis is reproducible and defensible.
 
----
-
 ## 1. Missing Values
 
 ### Ledger — KYC Tier
@@ -82,4 +80,37 @@ Reason: Establish a repeatable data preparation process and reduce reliance on m
 
 ## 9. Summary of Cleaning Actions
 
+The following cleaning and preparation actions were carried out to improve data quality and prepare the repayment data for loan-level analysis and predictive modelling.
+
+a\. Duplicate records: Approximately 30,000 exact duplicate records were identified and removed from the working dataset to prevent repeated observations from distorting the analysis. The original source data was retained.
+
+b\. Corrupted loan identifiers: The placeholder loan ID `LN-0000-CORRUPT9` was identified across 18,163 repayment rows, involving 16,065 merchants and 16,214 disbursement timestamps. Since it could not reliably identify individual loans, these records were excluded from loan-level modelling. No replacement IDs were fabricated.
+
+c\. Loan-level aggregation: Repayment records were consolidated into one record per loan after checking that relevant loan-level fields were consistent. This prevented repayment-level records from being incorrectly treated as separate loans.
+
+d\. Outcome classification: Loan statuses were mapped into a binary target:
+
+- `0`: Repaid_Closed
+- `1`: Delinquent_30d or Defaulted
+
+`Active_Current` loans were excluded because their final repayment outcomes were not yet known.
+
+e\. Missing and inconsistent values: Missing KYC tier values and inconsistent categorical labels were identified during data preparation. Merchant onboarding dates were excluded from the final model features because of date inconsistencies.
+
+f\. Feature selection and leakage control: Identifiers and repayment-related fields such as `loan_id`, `payment_timestamp`, `amount_paid`, `repayment_status` and `loan_status` were excluded from the predictive features. The model retained loan and merchant characteristics intended to be available at origination.
+
+g\. Data separation: The original data was preserved while separate working datasets were used for cleaning, analysis and modelling.
+
 ## 9. Limitations Remaining
+
+Despite the cleaning and modelling work completed, some limitations remain and should be considered.
+
+1\. Outcome maturity and label definition: The model uses observed loan status to classify repayment outcomes. In particular, recent loans may not have had sufficient time to reach their final repayment outcome.
+
+2\. Early-warning capability: The current model is an origination-time classification model, not yet a validated 30-day early-warning model. 
+
+3\. Feature availability: The availability of `kyc_tier` and `baseline_monthly_pos_usd` at the time of loan disbursement has not been fully verified. If either variable was updated after disbursement, it could introduce information leakage.
+
+4\. Model performance: The selected Logistic Regression model achieved a ROC-AUC of approximately 0.61 and PR-AUC of 0.44 in the evaluation. This indicates some ability to distinguish between loan outcomes, but its predictive power remains modest.
+
+5\. Risk category distribution: The model assigned a large proportion of loans to the high-risk category, with very few classified as low risk. This limits the usefulness of the categories for fine-grained portfolio segmentation and suggests that further threshold calibration is needed.
