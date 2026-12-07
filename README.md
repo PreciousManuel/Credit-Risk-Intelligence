@@ -1,2 +1,2 @@
 # Credit-Risk-Intelligence
-https://drive.google.com/file/d/1FtQswMcmhjSN6HC8mF6SdXTclwrySBY-/view?usp=sharing
+https://drive.google.com/file/d/1zGIkhC7ptrz_i04yr6ZOMynwBSiZLRrP/view?usp=drive_link
