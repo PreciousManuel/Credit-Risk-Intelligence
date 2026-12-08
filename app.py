@@ -127,6 +127,8 @@ application_type = st.radio(
 
 loan_lookup = load_loan_lookup()
 
+st.write("Loaded columns:", loan_lookup.columns.tolist())
+
 if application_type == "Existing Loan":
 
     if loan_lookup.empty:
