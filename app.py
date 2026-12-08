@@ -2,6 +2,8 @@ import streamlit as st
 import pandas as pd
 import joblib
 
+from chatbot.ui import render_chatbot
+
 st.set_page_config(
     page_title="Credit Risk Intelligence",
     page_icon="📊",
@@ -169,3 +171,26 @@ if submitted:
             "This prediction supports risk monitoring. "
             "It should not be used as the sole basis for lending decisions."
         )
+       # Keep only the latest result in this user's streamlit session.
+       # merchant and loan identifiers are deliberately not sent to the chatbot.
+
+        st.session_state["cri_latest_assessment"] = {
+            "predicted_risk_probability": round(float(probability), 4),
+            "risk_classification": risk,
+            "low_risk_upper_bound": 0.35,
+            "medium_risk_upper_bound": float(THRESHOLD),
+            "model_type": "Logistic Regression pipeline",
+            "note": "This is the latest assessment in the current browser session"
+        }
+
+# Floating AI assistant launcher from bottom right corner
+render_chatbot(
+    model_context={
+        "model_type": "Logistic Regression pipeline",
+        "configured_threshold": float(THRESHOLD),
+        "risk_bands": config.get("risk_bands", {}),
+        "model_features": config.get("features", []),
+        "latest_assessment": st.session_state.get("cri_latest_assessment")
+
+    }
+)
