@@ -3,6 +3,7 @@ import streamlit as st
 import pandas as pd
 import joblib
 import sqlite3
+import requests
 from pathlib import Path
 
 from chatbot.ui import render_chatbot
@@ -16,6 +17,51 @@ st.set_page_config(
 # Paths
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "processed" / "credit_risk_processed.db"
+
+
+def ensure_database():
+    """Download the private processed database from Hugging Face when needed."""
+    if DB_PATH.exists() and DB_PATH.stat().st_size > 0:
+        return
+
+    token = st.secrets.get("HF_TOKEN")
+    if not token:
+        st.error("HF_TOKEN is missing. Add it in the app's Streamlit Secrets.")
+        st.stop()
+
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    url = (
+        "https://huggingface.co/datasets/"
+        "PRECIOUSTRF/credit-risk-intelligence-data/resolve/main/"
+        "credit_risk_processed.db"
+    )
+    temp_path = DB_PATH.with_suffix(".db.download")
+
+    try:
+        with requests.get(
+            url,
+            headers={"Authorization": f"Bearer {token}"},
+            stream=True,
+            timeout=(30, 300),
+        ) as response:
+            response.raise_for_status()
+            with open(temp_path, "wb") as database_file:
+                for chunk in response.iter_content(chunk_size=8 * 1024 * 1024):
+                    if chunk:
+                        database_file.write(chunk)
+
+        if temp_path.stat().st_size == 0:
+            raise RuntimeError("The downloaded database file is empty.")
+        temp_path.replace(DB_PATH)
+
+    except Exception as error:
+        if temp_path.exists():
+            temp_path.unlink()
+        st.error(f"Could not download the loan database from Hugging Face: {error}")
+        st.stop()
+
+
+ensure_database()
 
 # Load model
 model = joblib.load(BASE_DIR / "credit_risk_model.pkl")
@@ -126,8 +172,6 @@ application_type = st.radio(
 )
 
 loan_lookup = load_loan_lookup()
-
-st.write("Loaded columns:", loan_lookup.columns.tolist())
 
 if application_type == "Existing Loan":
 
