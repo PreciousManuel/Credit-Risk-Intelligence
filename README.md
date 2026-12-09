@@ -38,5 +38,5 @@ The Logistic Regression model achieved a ROC-AUC score of approximately **0.61**
 
 Developed as part of a fintech credit risk and early delinquency analytics project.
 
-# Credit-Risk-Intelligence
+#
 https://drive.google.com/file/d/1zGIkhC7ptrz_i04yr6ZOMynwBSiZLRrP/view?usp=drive_link
